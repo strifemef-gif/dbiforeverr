@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задания — Смерть от неизбежности</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family:'Georgia', serif;
+            background:#000 url('bg.gif') no-repeat center center fixed;
+            background-size:cover;
+            color:#d0d0d8;
+            min-height:100vh;
+            font-size:15px;
+            line-height:1.45;
+        }
+
+        body::before {
+            content:''; position:fixed; inset:0; background:rgba(0,0,0,0.68); z-index:-2; pointer-events:none;
+        }
+
+        .navbar {
+            background:rgba(6,6,14,0.88);
+            backdrop-filter:blur(10px);
+            border-bottom:1px solid rgba(50,50,80,0.25);
+            padding:8px 20px;
+            position:sticky;
+            top:0;
+            z-index:1000;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .clan-name { font-family:'Arial Black',Arial,sans-serif; font-size:1.45rem; color:#b8b8c8; text-shadow:0 0 12px rgba(140,140,180,0.3); letter-spacing:1.5px; }
+
+        .right-side { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+
+        .user-info { font-size:0.85rem; color:#a0a0b8; }
+
+        .button {
+            padding:6px 14px;
+            background:rgba(16,16,30,0.75);
+            color:#d0d0d8;
+            border:1px solid rgba(60,60,90,0.35);
+            border-radius:6px;
+            text-decoration:none;
+            font-weight:600;
+            font-size:0.82rem;
+            transition:all 0.25s;
+            cursor:pointer;
+        }
+
+        .button:hover { background:rgba(35,35,55,0.95); border-color:#a0a0c0; color:#f8f8ff; }
+
+        .logout { background:rgba(30,8,8,0.75); border-color:rgba(90,30,30,0.35); }
+        .logout:hover { background:rgba(60,15,15,0.95); border-color:#a03030; }
+
+        .container { max-width:960px; width:94%; margin:30px auto; padding:0 15px; }
+
+        .card {
+            background:rgba(8,8,18,0.78);
+            backdrop-filter:blur(12px);
+            border:1px solid rgba(60,60,90,0.25);
+            border-radius:12px;
+            padding:24px 20px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.7);
+        }
+
+        h1 { color:#c0c0d8; text-align:center; font-size:2.1rem; text-shadow:0 0 16px rgba(160,160,200,0.25); margin-bottom:24px; }
+
+        .upload-form {
+            margin: 32px 0;
+            padding: 28px;
+            background: rgba(12,12,25,0.65);
+            border: 1px solid rgba(60,60,90,0.4);
+            border-radius: 12px;
+        }
+
+        .form-group { margin-bottom: 24px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #c0c0d8;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        select, textarea, input[type="file"] {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(8,8,18,0.85);
+            border: 1px solid rgba(80,80,110,0.6);
+            border-radius: 8px;
+            color: #e0e0f0;
+            font-size: 0.98rem;
+            transition: border-color 0.25s;
+        }
+
+        select:focus, textarea:focus, input[type="file"]:focus {
+            border-color: #a0a0d0;
+            outline: none;
+        }
+
+        textarea { min-height: 120px; resize: vertical; }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #22223a, #3a3a52);
+            color: #f0f0f8;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #3a3a52, #5a5a72);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(100,100,140,0.4);
+        }
+
+        .info-text {
+            text-align: center;
+            color: #a0a0c0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin: 20px 0 40px;
+        }
+
+        .back-link {
+            display: block;
+            margin: 40px auto 0;
+            text-align: center;
+            color: #a0a0c0;
+            text-decoration: none;
+            font-size: 0.98rem;
+        }
+        .back-link:hover { color: #d0d0e8; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <h1 class="clan-name">Смерть от неизбежности</h1>
+        <div class="right-side">
+            <span id="userInfo" class="user-info"></span>
+            <a class="button" href="index.html">На главную</a>
+            <a class="button" href="profile.html">Личный кабинет</a>
+            <button id="logoutBtn" class="button logout">Выйти</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h1>Задания</h1>
+
+            <form id="taskUploadForm" class="upload-form">
+                <div class="form-group">
+                    <label for="taskType">Тип задания</label>
+                    <select id="taskType" required>
+                        <option value="">— выберите тип —</option>
+                        <option value="Обход">Обход</option>
+                        <option value="Тренировка">Тренировка</option>
+                        <option value="Набор">Набор (за час)</option>
+                        <option value="Набор человека">Набор человека</option>
+                        <option value="Союз">Союз</option>
+                        <option value="Лекция">Лекция</option>
+                        <option value="РПБ (Ролевой бой)">РПБ (Ролевой бой)</option>
+                        <option value="Победа РПБ">Победа РПБ</option>
+                        <option value="Мини-Игры">Мини-Игры</option>
+                        <option value="Тематический сбор">Тематический сбор</option>
+                        <option value="Видео для Тиктока империи">Видео для Тиктока империи</option>
+                        <option value="Другое">Другое</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskComment">Описание / комментарий</label>
+                    <textarea id="taskComment" placeholder="Опишите, что именно было сделано, когда, с кем, какие результаты..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskImage">Доказательство (скриншот / фото / видео)</label>
+                    <input type="file" id="taskImage" accept="image/*,video/*" required>
+                    <p style="font-size:0.85rem; color:#a0a0c0; margin-top:8px;">
+                        Рекомендуемый формат: jpg/png для фото, mp4 для коротких видео
+                    </p>
+                </div>
+
+                <button type="submit" class="submit-btn">Отправить на проверку</button>
+            </form>
+
+            <div class="info-text">
+                После отправки администрация проверит ваше задание.<br>
+                Статус (одобрено / отклонено) и начисление Пороха вы увидите в личном кабинете.
+            </div>
+
+            <a href="index.html" class="back-link">← на главную</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                alert('Сначала войдите в аккаунт');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('userInfo').textContent = `Привет, ${currentUser}`;
+
+            const TASKS_KEY = 'clanTasks';
+            let tasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || [];
+
+            document.getElementById('taskUploadForm').addEventListener('submit', e => {
+                e.preventDefault();
+
+                const type    = document.getElementById('taskType').value;
+                const comment = document.getElementById('taskComment').value.trim();
+                const file    = document.getElementById('taskImage').files[0];
+
+                if (!type || !comment || !file) {
+                    alert('Заполните все поля и выберите файл');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const newTask = {
+                        id: Date.now(),
+                        nick: currentUser,
+                        type: type,
+                        comment: comment,
+                        image: ev.target.result,  // base64
+                        status: 'pending',
+                        submitted: new Date().toISOString()
+                    };
+
+                    tasks.push(newTask);
+                    localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+
+                    alert('Задание успешно отправлено на проверку!\n\nАдминистрация скоро рассмотрит вашу работу.');
+
+                    e.target.reset();
+                };
+
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('logoutBtn').onclick = () => {
+                localStorage.removeItem('currentUser');
+                alert('Вы вышли');
+                window.location.href = 'index.html';
+            };
+        });
+    </script>
+</body>
+</html>

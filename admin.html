@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель — Смерть от неизбежности</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Georgia', serif;
+            background:#000 url('bg.gif') no-repeat center center fixed;
+            background-size:cover;
+            color:#d0d0d8;
+            min-height:100vh;
+            font-size:15px;
+            line-height:1.45;
+        }
+        body::before {
+            content:''; position:fixed; inset:0; background:rgba(0,0,0,0.68); z-index:-2; pointer-events:none;
+        }
+        .navbar {
+            background:rgba(6,6,14,0.88);
+            backdrop-filter:blur(10px);
+            border-bottom:1px solid rgba(50,50,80,0.25);
+            padding:8px 20px;
+            position:sticky;
+            top:0;
+            z-index:1000;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+        .clan-name { font-family:'Arial Black',Arial,sans-serif; font-size:1.45rem; color:#b8b8c8; text-shadow:0 0 12px rgba(140,140,180,0.3); letter-spacing:1.5px; }
+        .right-side { display:flex; align-items:center; gap:10px; }
+        .user-info { font-size:0.85rem; color:#a0a0b8; }
+        .button {
+            padding:6px 14px;
+            background:rgba(16,16,30,0.75);
+            color:#d0d0d8;
+            border:1px solid rgba(60,60,90,0.35);
+            border-radius:6px;
+            font-weight:600;
+            font-size:0.82rem;
+            cursor:pointer;
+            transition:all 0.25s;
+            text-decoration:none;
+        }
+        .button:hover { background:rgba(35,35,55,0.95); border-color:#a0a0c0; color:#f8f8ff; }
+        .logout:hover { background:rgba(60,15,15,0.95); border-color:#a03030; }
+
+        .container { max-width:960px; width:94%; margin:30px auto; padding:0 15px; }
+        .card {
+            background:rgba(8,8,18,0.78);
+            backdrop-filter:blur(12px);
+            border:1px solid rgba(60,60,90,0.25);
+            border-radius:12px;
+            padding:24px 20px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.7);
+        }
+        h1 { color:#c0c0d8; text-align:center; font-size:2.1rem; text-shadow:0 0 16px rgba(160,160,200,0.25); margin-bottom:16px; }
+
+        .check-tasks-btn {
+            display: block;
+            margin: 0 auto 32px;
+            padding: 14px 36px;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #2a4a6a, #3a5a7a);
+            border: 1px solid rgba(100,140,200,0.5);
+            border-radius: 8px;
+            color: #f0f8ff;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.25s;
+        }
+        .check-tasks-btn:hover {
+            background: linear-gradient(135deg, #3a5a7a, #4a6a8a);
+            box-shadow: 0 0 20px rgba(100,140,200,0.4);
+            transform: translateY(-2px);
+        }
+
+        .player-list { margin-top:20px; display:grid; gap:14px; }
+        .player-item {
+            background:rgba(12,12,25,0.7);
+            padding:16px 20px;
+            border-radius:8px;
+            border:1px solid rgba(60,60,90,0.3);
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:12px;
+        }
+        .player-info { flex:1; }
+        .player-nick { font-weight:bold; color:#c0c0e8; font-size:1.15rem; }
+        .player-date { font-size:0.88rem; color:#9090b0; margin-top:4px; }
+        .player-poroh {
+            font-size:1rem;
+            color:#ffd700;
+            font-weight:bold;
+            margin-left:12px;
+        }
+        .admin-tag {
+            padding:4px 10px;
+            border-radius:4px;
+            font-size:0.82rem;
+            margin-left:10px;
+        }
+        .main-admin { background:#4a2c00; color:#ffcc66; }
+        .senior-admin { background:#2c004a; color:#d0b0ff; }
+        .junior-admin { background:#003a4a; color:#80d0ff; }
+        .actions { display:flex; gap:10px; flex-wrap:wrap; }
+        .delete-btn, .set-rank-btn, .remove-admin-btn, .give-poroh-btn {
+            padding:8px 16px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:0.9rem;
+        }
+        .delete-btn { background:rgba(80,20,20,0.8); color:#ff9090; }
+        .delete-btn:hover { background:#a02020; color:white; }
+        .set-rank-btn { background:rgba(40,20,60,0.8); color:#d0b0ff; }
+        .set-rank-btn:hover { background:rgba(70,40,110,0.95); color:white; }
+        .remove-admin-btn { background:rgba(60,20,40,0.8); color:#ff80a0; }
+        .remove-admin-btn:hover { background:#902040; color:white; }
+        .give-poroh-btn {
+            background:rgba(100,80,0,0.8);
+            color:#ffdd88;
+        }
+        .give-poroh-btn:hover {
+            background:rgba(140,110,0,0.95);
+            color:white;
+        }
+
+        .back-link {
+            display:block;
+            margin:30px auto 0;
+            text-align:center;
+            color:#a0a0c0;
+            text-decoration:none;
+            font-size:0.95rem;
+        }
+        .back-link:hover { color:#d0d0e8; text-decoration:underline; }
+
+        /* Модалка выдачи Пороха */
+        .modal {
+            display:none;
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.85);
+            backdrop-filter:blur(6px);
+            align-items:center;
+            justify-content:center;
+            z-index:2000;
+        }
+        .modal-content {
+            background:rgba(12,12,25,0.95);
+            border:1px solid rgba(80,80,120,0.5);
+            border-radius:12px;
+            padding:24px;
+            width:360px;
+            max-width:90%;
+            box-shadow:0 10px 40px rgba(0,0,0,0.8);
+        }
+        .modal-title { font-size:1.3rem; margin-bottom:16px; color:#ffd700; }
+        .modal-input {
+            width:100%;
+            padding:10px;
+            margin:12px 0;
+            background:rgba(8,8,18,0.8);
+            border:1px solid #606080;
+            border-radius:6px;
+            color:#e0e0f0;
+            font-size:1rem;
+        }
+        .modal-buttons {
+            display:flex;
+            gap:12px;
+            margin-top:20px;
+        }
+        .modal-btn {
+            flex:1;
+            padding:10px;
+            border:none;
+            border-radius:6px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+        .confirm { background:#2a602a; color:white; }
+        .confirm:hover { background:#3a803a; }
+        .cancel { background:#602a2a; color:white; }
+        .cancel:hover { background:#803a3a; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <h1 class="clan-name">Смерть от неизбежности</h1>
+        <div class="right-side">
+            <span id="userInfo" class="user-info"></span>
+            <button class="button" onclick="window.location.href='index.html'">На главную</button>
+            <a id="logoutBtn" class="button logout">Выйти</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h1>Админ-панель</h1>
+
+            <!-- Кнопка проверки заданий -->
+            <a href="admin-tasks.html" class="check-tasks-btn">
+                → Проверка заданий (одобрение + начисление Пороха)
+            </a>
+
+            <div class="player-list" id="playerList"></div>
+
+            <a href="profile.html" class="back-link">← вернуться в свой профиль</a>
+        </div>
+    </div>
+
+    <!-- Модалка выдачи Пороха -->
+    <div id="porohModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle">Выдать Порох</div>
+            <input type="number" id="porohAmount" class="modal-input" placeholder="Сколько Пороха выдать" min="1" step="1">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closePorohModal()">Отмена</button>
+                <button class="modal-btn confirm" onclick="confirmGivePoroh()">Выдать</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                alert('Сначала войди');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('clanUsers')) || [];
+            const currentPlayer = users.find(u => u.nick === currentUser);
+
+            if (!currentPlayer || (!currentPlayer.isAdmin && currentUser.toLowerCase() !== 'admin')) {
+                alert('Доступ запрещён. Только для администратора.');
+                window.location.href = 'profile.html';
+                return;
+            }
+
+            document.getElementById('userInfo').textContent = `Админ: ${currentUser}`;
+
+            const playerList = document.getElementById('playerList');
+            const myRank = currentUser.toLowerCase() === 'admin' ? 'main' : (currentPlayer.rank || 'junior');
+
+            let selectedUserNick = null;
+
+            function getRankTag(rank) {
+                if (rank === 'main') return '<span class="admin-tag main-admin">Главный админ</span>';
+                if (rank === 'senior') return '<span class="admin-tag senior-admin">Старший админ</span>';
+                if (rank === 'junior') return '<span class="admin-tag junior-admin">Младший админ</span>';
+                return '';
+            }
+
+            function renderPlayers() {
+                playerList.replaceChildren();
+
+                if (users.length === 0) {
+                    const p = document.createElement('p');
+                    p.style.textAlign = 'center';
+                    p.style.color = '#707090';
+                    p.textContent = 'Никто не зарегистрирован';
+                    playerList.appendChild(p);
+                    return;
+                }
+
+                users.forEach((u, index) => {
+                    const isCurrent = u.nick === currentUser;
+                    const rank = u.rank || (u.nick.toLowerCase() === 'admin' ? 'main' : (u.isAdmin ? 'junior' : null));
+
+                    const item = document.createElement('div');
+                    item.className = 'player-item';
+
+                    const info = document.createElement('div');
+                    info.className = 'player-info';
+
+                    const nickDiv = document.createElement('div');
+                    nickDiv.className = 'player-nick';
+                    nickDiv.innerHTML = u.nick + getRankTag(rank);
+
+                    const dateDiv = document.createElement('div');
+                    dateDiv.className = 'player-date';
+                    dateDiv.textContent = `Присоединился: ${new Date(u.registered).toLocaleDateString('ru-RU')}`;
+
+                    const porohDiv = document.createElement('div');
+                    porohDiv.className = 'player-poroh';
+                    porohDiv.textContent = `Порох: ${u.poroh || 0}`;
+
+                    info.appendChild(nickDiv);
+                    info.appendChild(dateDiv);
+                    info.appendChild(porohDiv);
+
+                    const actions = document.createElement('div');
+                    actions.style.display = 'flex';
+                    actions.style.gap = '10px';
+                    actions.style.flexWrap = 'wrap';
+
+                    if (!isCurrent) {
+                        const delBtn = document.createElement('button');
+                        delBtn.className = 'delete-btn';
+                        delBtn.textContent = 'Удалить';
+                        delBtn.onclick = () => {
+                            if (rank === 'main') {
+                                alert('Главного администратора удалить нельзя');
+                                return;
+                            }
+                            if (!confirm(`Удалить ${u.nick} навсегда?`)) return;
+                            users.splice(index, 1);
+                            localStorage.setItem('clanUsers', JSON.stringify(users));
+                            renderPlayers();
+                        };
+                        actions.appendChild(delBtn);
+
+                        const giveBtn = document.createElement('button');
+                        giveBtn.className = 'give-poroh-btn';
+                        giveBtn.textContent = 'Выдать Порох';
+                        giveBtn.onclick = () => {
+                            selectedUserNick = u.nick;
+                            document.getElementById('modalTitle').textContent = `Выдать Порох игроку ${u.nick}`;
+                            document.getElementById('porohModal').style.display = 'flex';
+                        };
+                        actions.appendChild(giveBtn);
+
+                        if (myRank === 'main' || myRank === 'senior') {
+                            if (rank !== 'main') {
+                                const setSeniorBtn = document.createElement('button');
+                                setSeniorBtn.className = 'set-rank-btn';
+                                setSeniorBtn.textContent = rank === 'senior' ? 'Оставить старшим' : 'Сделать старшим';
+                                setSeniorBtn.onclick = () => {
+                                    if (!confirm(`Сделать ${u.nick} старшим админом?`)) return;
+                                    u.rank = 'senior';
+                                    u.isAdmin = true;
+                                    localStorage.setItem('clanUsers', JSON.stringify(users));
+                                    renderPlayers();
+                                };
+                                actions.appendChild(setSeniorBtn);
+                            }
+
+                            const setJuniorBtn = document.createElement('button');
+                            setJuniorBtn.className = 'set-rank-btn';
+                            setJuniorBtn.textContent = rank === 'junior' ? 'Оставить младшим' : 'Сделать младшим админом';
+                            setJuniorBtn.onclick = () => {
+                                if (!confirm(`Сделать ${u.nick} младшим админом?`)) return;
+                                u.rank = 'junior';
+                                u.isAdmin = true;
+                                localStorage.setItem('clanUsers', JSON.stringify(users));
+                                renderPlayers();
+                            };
+                            actions.appendChild(setJuniorBtn);
+                        }
+
+                        if (rank && rank !== 'main') {
+                            const removeAdminBtn = document.createElement('button');
+                            removeAdminBtn.className = 'remove-admin-btn';
+                            removeAdminBtn.textContent = 'Снять админку';
+                            removeAdminBtn.onclick = () => {
+                                if (rank === 'senior' && myRank !== 'main') {
+                                    alert('Только главный админ может снять старшего');
+                                    return;
+                                }
+                                if (!confirm(`Снять права администратора у ${u.nick}?`)) return;
+                                u.isAdmin = false;
+                                delete u.rank;
+                                localStorage.setItem('clanUsers', JSON.stringify(users));
+                                renderPlayers();
+                                alert(`Права администратора у ${u.nick} сняты`);
+                            };
+                            actions.appendChild(removeAdminBtn);
+                        }
+                    }
+
+                    item.appendChild(info);
+                    item.appendChild(actions);
+                    playerList.appendChild(item);
+                });
+            }
+
+            renderPlayers();
+
+            // Закрытие модалки
+            function closePorohModal() {
+                document.getElementById('porohModal').style.display = 'none';
+                document.getElementById('porohAmount').value = '';
+                selectedUserNick = null;
+            }
+
+            document.getElementById('porohModal').addEventListener('click', e => {
+                if (e.target === document.getElementById('porohModal')) closePorohModal();
+            });
+
+            window.confirmGivePoroh = function() {
+                if (!selectedUserNick) return;
+
+                const amount = parseInt(document.getElementById('porohAmount').value);
+
+                if (isNaN(amount) || amount <= 0) {
+                    alert('Введите положительное число!');
+                    return;
+                }
+
+                let usersList = JSON.parse(localStorage.getItem('clanUsers')) || [];
+                let target = usersList.find(u => u.nick === selectedUserNick);
+
+                if (target) {
+                    target.poroh = (target.poroh || 0) + amount;
+                    localStorage.setItem('clanUsers', JSON.stringify(usersList));
+                    alert(`Выдано ${amount} Пороха игроку ${selectedUserNick}.\nТеперь у него ${target.poroh} Пороха.`);
+                    closePorohModal();
+                    renderPlayers();
+                } else {
+                    alert('Игрок не найден');
+                }
+            };
+
+            document.getElementById('logoutBtn').onclick = () => {
+                localStorage.removeItem('currentUser');
+                alert('Вы вышли');
+                window.location.href = 'index.html';
+            };
+        });
+    </script>
+</body>
+</html>
